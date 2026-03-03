@@ -88,18 +88,24 @@ def run_simulation(
 def plot_results(result: SimulationResult, out_path: str) -> None:
     plt.figure(figsize=(8, 5))
     plt.plot(result.k_values, result.probs_all_correct, label="P(all 7 correct)")
-    plt.axhline(0.9, color="orange", linestyle="--", label="90%")
-    plt.axhline(0.95, color="green", linestyle="--", label="95%")
-    plt.axhline(0.99, color="red", linestyle="--", label="99%")
 
-    for thr, k_hit in result.thresholds.items():
+    # Add horizontal threshold lines with K values encoded directly in the legend
+    thr_labels = []
+    for thr in (0.9, 0.95, 0.99):
+        k_hit = result.thresholds.get(thr)
         if k_hit is not None:
-            plt.scatter([k_hit], [thr], s=40)
-            plt.text(k_hit + 0.3, thr + 0.01, f"{thr*100:.0f}% at K={k_hit}")
+            label = f"{int(thr*100)}% (K={k_hit})"
+        else:
+            label = f"{int(thr*100)}%"
+        thr_labels.append((thr, label))
+
+    colors = {0.9: "orange", 0.95: "green", 0.99: "red"}
+    for thr, label in thr_labels:
+        plt.axhline(thr, color=colors[thr], linestyle="--", label=label)
 
     plt.xlabel("Number of terms known (K)")
     plt.ylabel("Probability all 7 answers are correct")
-    plt.title("Monte Carlo: Study coverage vs probability of 7/7 correct")
+    plt.title("Monte Carlo:\nProbability of 7/7 Correct")
     plt.ylim(0, 1.02)
     plt.grid(True, alpha=0.3)
     plt.legend()
